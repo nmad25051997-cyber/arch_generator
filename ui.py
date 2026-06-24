@@ -58,14 +58,21 @@ class VIEW3D_PT_arch_generator(Panel):
                 box = layout.box()
                 box.label(text="Pillar Configuration", icon="MESH_CYLINDER")
                 box.prop(props, "pillar_style")
+                
+                # Dynamic Pillar Shaft Customizations
+                if props.pillar_style in {"FLUTED", "REED", "SOLOMONIC"}:
+                    box.prop(props, "flute_count")
+                    box.prop(props, "flute_depth")
+                if props.pillar_style == "SOLOMONIC":
+                    box.prop(props, "pillar_solomonic_twists")
+                if props.pillar_style == "TUSCAN":
+                    box.prop(props, "pillar_entasis_bulge")
+                if props.pillar_style == "HOYSALA":
+                    box.prop(props, "pillar_hoysala_rings")
+                
                 box.prop(props, "stambha_width")
                 box.prop(props, "stambha_depth")
                 box.prop(props, "stambha_height")
-                
-                if props.pillar_style == "FLUTED":
-                    col = box.column(align=True)
-                    col.prop(props, "flute_count")
-                    col.prop(props, "flute_depth")
 
                 col = box.column(align=True)
                 col.label(text="Base Trim Dimensions:")

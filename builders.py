@@ -2,7 +2,8 @@ import bmesh
 import math
 from .geometry import (
     add_box, add_base, add_capital, add_arch_root,
-    add_prism_column, add_spring_blocks, add_support_beam
+    add_prism_column, add_spring_blocks, add_support_beam,
+    add_stambha_shaft  # <--- We are importing the new master shaft builder!
 )
 from .styles import get_arch_profile
 
@@ -54,15 +55,9 @@ def build_support_beam_router(bm, props):
 
 def build_pillar(bm, center_x, props):
     add_base(bm, center_x, props)
-    shaft_z0, shaft_z1 = props.base_height, props.stambha_height - props.capital_height
-
-    if props.pillar_style == "ROUNDED":
-        add_prism_column(bm, center_x, props.stambha_width, props.stambha_depth, shaft_z0, shaft_z1, 32)
-    elif props.pillar_style == "FLUTED":
-        add_prism_column(bm, center_x, props.stambha_width, props.stambha_depth, shaft_z0, shaft_z1, 64, True, props.flute_count, props.flute_depth)
-    else:
-        add_box(bm, center_x - props.stambha_width * 0.5, center_x + props.stambha_width * 0.5, 
-                -props.stambha_depth * 0.5, props.stambha_depth * 0.5, shaft_z0, shaft_z1)
+    
+    # Send all routing to the new Universal Shaft Generator!
+    add_stambha_shaft(bm, center_x, props)
 
     add_capital(bm, center_x, props)
 

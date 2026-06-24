@@ -9,7 +9,7 @@ from bpy.props import (
 
 def update_callback(self, context):
     """Triggers the real-time procedural reconstruction loop on value changes."""
-    obj = self.id_data  # Grabs the specific object being modified
+    obj = self.id_data  
     if obj and obj.get("arch_mansion_generator_object"):
         try:
             from .builders import rebuild_mesh
@@ -65,7 +65,15 @@ class ArchProperties(PropertyGroup):
         items=[
             ("FLAT", "Square Block", "Clean un-ornamented four-sided structural pier columns"),
             ("ROUNDED", "Smooth Cylinder", "Continuous circular lathe column shafts"),
-            ("FLUTED", "Traditional Fluted", "Classical structural shafts detailed with parallel grooved channels")
+            ("FLUTED", "Classical Fluted", "Classical structural shafts detailed with parallel grooved channels"),
+            ("REED", "Bundled Reed (Egyptian)", "Convex bulging vertical bands resembling tied papyrus stems"),
+            ("TUSCAN", "Tuscan Entasis", "Smooth circular shaft with a subtle structural outward bulge"),
+            ("SOLOMONIC", "Solomonic Twisted", "Baroque corkscrew spiraling twisted shaft"),
+            ("HOYSALA", "Hoysala Lathe-Turned", "Deeply cut, high-frequency horizontal stone rings"),
+            ("COMPOUND", "Gothic Compound Pier", "Central core orbited by tightly clustered smaller cylindrical shafts"),
+            ("ALHAMBRA", "Alhambra Coupled", "Twin elegant, hyper-slender cylindrical shafts sharing a base"),
+            ("DRAVIDIAN", "Dravidian Multi-Faceted", "Square base transitioning into an octagonal mid-section"),
+            ("YALI", "Yali Bracket Base", "Structural square pillar featuring a massive forward-protruding beast bracket")
         ],
         default="FLAT",
         update=update_callback
@@ -77,6 +85,11 @@ class ArchProperties(PropertyGroup):
     
     flute_count: IntProperty(name="Flute Rib Count", default=8, min=4, max=64, update=update_callback)
     flute_depth: FloatProperty(name="Flute Rib Depth", default=0.10, min=0.0, max=0.5, update=update_callback)
+
+    # Global Pillar Customizations
+    pillar_solomonic_twists: FloatProperty(name="Spiral Revolutions", default=1.5, min=0.1, max=10.0, update=update_callback)
+    pillar_entasis_bulge: FloatProperty(name="Entasis Bulge Ratio", default=0.15, min=0.0, max=1.0, update=update_callback)
+    pillar_hoysala_rings: IntProperty(name="Lathe Ring Count", default=12, min=3, max=50, update=update_callback)
 
     trim_resolution: IntProperty(name="Circular Resolution", default=32, min=4, max=128, description="Set to 8 for Octagons, 32+ for Smooth circles", update=update_callback)
     base_step_count: IntProperty(name="Base Steps/Rings", default=3, min=1, max=10, update=update_callback)

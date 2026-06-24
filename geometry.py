@@ -27,7 +27,7 @@ def add_tapered_box(bm, cx, cy, w0, d0, w1, d1, z0, z1):
         try: bm.faces.new([verts[i] for i in face])
         except: pass
 
-def add_prism_column(bm, center_x, width, depth, z0, z1, sides=32, fluted=False, flute_count=8, flute_depth=0.1):
+def add_prism_column(bm, center_x, width, depth, z0, z1, sides=32, fluted=False, flute_count=8, flute_depth=0.1, cy=0):
     rx, ry = width * 0.5, depth * 0.5
     bottom, top = [], []
     for i in range(sides):
@@ -35,7 +35,7 @@ def add_prism_column(bm, center_x, width, depth, z0, z1, sides=32, fluted=False,
         flute_factor = 1.0
         if fluted: flute_factor -= flute_depth * (0.5 + 0.5 * math.cos(theta * flute_count))
         x = center_x + math.cos(theta) * rx * flute_factor
-        y = math.sin(theta) * ry * flute_factor
+        y = cy + math.sin(theta) * ry * flute_factor
         bottom.append(bm.verts.new((x, y, z0)))
         top.append(bm.verts.new((x, y, z1)))
     try: bm.faces.new(tuple(reversed(bottom)))
@@ -47,14 +47,14 @@ def add_prism_column(bm, center_x, width, depth, z0, z1, sides=32, fluted=False,
         try: bm.faces.new((bottom[i], bottom[j], top[j], top[i]))
         except: pass
 
-def add_tapered_prism(bm, center_x, w0, d0, w1, d1, z0, z1, sides=32):
+def add_tapered_prism(bm, center_x, w0, d0, w1, d1, z0, z1, sides=32, cy=0):
     rx0, ry0 = w0 * 0.5, d0 * 0.5
     rx1, ry1 = w1 * 0.5, d1 * 0.5
     bottom, top = [], []
     for i in range(sides):
         theta = 2 * math.pi * i / sides
-        bottom.append(bm.verts.new((center_x + math.cos(theta) * rx0, math.sin(theta) * ry0, z0)))
-        top.append(bm.verts.new((center_x + math.cos(theta) * rx1, math.sin(theta) * ry1, z1)))
+        bottom.append(bm.verts.new((center_x + math.cos(theta) * rx0, cy + math.sin(theta) * ry0, z0)))
+        top.append(bm.verts.new((center_x + math.cos(theta) * rx1, cy + math.sin(theta) * ry1, z1)))
     try: bm.faces.new(tuple(reversed(bottom)))
     except: pass
     try: bm.faces.new(tuple(top))
@@ -65,22 +65,18 @@ def add_tapered_prism(bm, center_x, w0, d0, w1, d1, z0, z1, sides=32):
         except: pass
 
 def add_horizontal_cylinder(bm, cx, cy, cz, radius, depth, sides=32):
-    """Creates a smooth horizontal cylinder aligned along the Y-axis (Used for Ionic scrolls)."""
     half_d = depth * 0.5
     front, back = [], []
     for i in range(sides):
         theta = 2 * math.pi * i / sides
-        # Drawing circle in the XZ plane
         px = cx + math.cos(theta) * radius
         pz = cz + math.sin(theta) * radius
         front.append(bm.verts.new((px, cy - half_d, pz)))
         back.append(bm.verts.new((px, cy + half_d, pz)))
-
     try: bm.faces.new(tuple(reversed(front)))
     except: pass
     try: bm.faces.new(tuple(back))
     except: pass
-
     for i in range(sides):
         j = (i + 1) % sides
         try: bm.faces.new((front[i], front[j], back[j], back[i]))
@@ -105,6 +101,117 @@ def add_padma_layer(bm, center_x, w0, d0, w1, d1, z0, z1, sides, petals, depth, 
         j = (i + 1) % sides
         try: bm.faces.new((bottom[i], bottom[j], top[j], top[i]))
         except: pass
+
+def add_manifold_shaft(bm, cx, cy, width, depth, z0, z1, sides=32, steps=1, fluted=False, flute_count=8, flute_depth=0.1, convex=False, profile_func=None):
+    """Universal algorithm to sweep, twist, and scale a perfect column shaft vertically without internal geometry."""
+    rx, ry = width * 0.5, depth * 0.5
+    rings = []
+
+    for step in range(steps + 1):
+        t = step / steps if steps > 0 else 0
+        sz = z0 + (z1 - z0) * t
+        
+        scale_x, scale_y, rot, ox, oy = 1.0, 1.0, 0.0, 0.0, 0.0
+        if profile_func:
+            scale_x, scale_y, rot, ox, oy = profile_func(t)
+
+        ring_verts = []
+        for i in range(sides):
+            theta = 2 * math.pi * i / sides
+            
+            f_factor = 1.0
+            if fluted:
+                wave = (0.5 + 0.5 * math.cos(theta * flute_count))
+                f_factor = f_factor + flute_depth * wave if convex else f_factor - flute_depth * wave
+
+            lx = math.cos(theta) * rx * f_factor * scale_x
+            ly = math.sin(theta) * ry * f_factor * scale_y
+
+            rx_rot = lx * math.cos(rot) - ly * math.sin(rot)
+            ry_rot = lx * math.sin(rot) + ly * math.cos(rot)
+
+            px, py = cx + ox + rx_rot, cy + oy + ry_rot
+            ring_verts.append(bm.verts.new((px, py, sz)))
+        rings.append(ring_verts)
+
+    try: bm.faces.new(tuple(reversed(rings[0])))
+    except: pass
+    try: bm.faces.new(tuple(rings[-1]))
+    except: pass
+    
+    for step in range(steps):
+        for i in range(sides):
+            j = (i + 1) % sides
+            try: bm.faces.new((rings[step][i], rings[step][j], rings[step+1][j], rings[step+1][i]))
+            except: pass
+
+def add_stambha_shaft(bm, center_x, props):
+    """Master router for generating all 11 World Pillar Styles."""
+    h = props.stambha_height
+    w = props.stambha_width
+    d = props.stambha_depth
+    res = props.trim_resolution
+    style = props.pillar_style
+
+    if style == "FLAT":
+        add_box(bm, center_x - w/2, center_x + w/2, -d/2, d/2, 0, h)
+        
+    elif style == "ROUNDED":
+        add_manifold_shaft(bm, center_x, 0, w, d, 0, h, sides=res)
+        
+    elif style == "FLUTED":
+        add_manifold_shaft(bm, center_x, 0, w, d, 0, h, sides=res, fluted=True, flute_count=props.flute_count, flute_depth=props.flute_depth)
+        
+    elif style == "REED":
+        # Bundled Papyrus - convex fluting pushing outwards
+        add_manifold_shaft(bm, center_x, 0, w, d, 0, h, sides=res, fluted=True, flute_count=props.flute_count, flute_depth=props.flute_depth, convex=True)
+        
+    elif style == "TUSCAN":
+        # Entasis smooth outward bulge
+        def tuscan_prof(t):
+            b = 1.0 + math.sin(t * math.pi) * props.pillar_entasis_bulge
+            return b, b, 0, 0, 0
+        add_manifold_shaft(bm, center_x, 0, w, d, 0, h, sides=res, steps=16, profile_func=tuscan_prof)
+        
+    elif style == "SOLOMONIC":
+        # Baroque twisted corkscrew
+        def solomonic_prof(t):
+            return 1.0, 1.0, t * props.pillar_solomonic_twists * 2 * math.pi, 0, 0
+        add_manifold_shaft(bm, center_x, 0, w, d, 0, h, sides=res, steps=32, fluted=True, flute_count=props.flute_count, flute_depth=props.flute_depth, profile_func=solomonic_prof)
+        
+    elif style == "HOYSALA":
+        # Lathe-turned sharp horizontal stone rings
+        def hoysala_prof(t):
+            b = 1.0 + math.sin(t * props.pillar_hoysala_rings * math.pi * 2) * 0.1
+            return b, b, 0, 0, 0
+        add_manifold_shaft(bm, center_x, 0, w, d, 0, h, sides=res, steps=props.pillar_hoysala_rings * 8, profile_func=hoysala_prof)
+        
+    elif style == "COMPOUND":
+        # Gothic Pier - central core with smaller orbiting cylinders
+        add_manifold_shaft(bm, center_x, 0, w*0.7, d*0.7, 0, h, sides=res)
+        for i in range(4):
+            theta = i * math.pi / 2
+            ox, oy = math.cos(theta) * (w * 0.45), math.sin(theta) * (d * 0.45)
+            add_manifold_shaft(bm, center_x + ox, oy, w*0.35, d*0.35, 0, h, sides=16)
+            
+    elif style == "ALHAMBRA":
+        # Moorish super slender twin pillars
+        add_manifold_shaft(bm, center_x - w*0.3, 0, w*0.45, d*0.45, 0, h, sides=res)
+        add_manifold_shaft(bm, center_x + w*0.3, 0, w*0.45, d*0.45, 0, h, sides=res)
+        
+    elif style == "DRAVIDIAN":
+        # Square structural base transitioning to octagonal middle
+        h1, h2 = h * 0.33, h * 0.66
+        add_box(bm, center_x - w/2, center_x + w/2, -d/2, d/2, 0, h1)
+        add_manifold_shaft(bm, center_x, 0, w*1.05, d*1.05, h1, h2, sides=8) 
+        add_box(bm, center_x - w/2, center_x + w/2, -d/2, d/2, h2, h)
+        
+    elif style == "YALI":
+        # Abstract block representation of a rearing beast bracket on the front (+Y axis)
+        add_box(bm, center_x - w/2, center_x + w/2, -d/2, d/2, 0, h) 
+        add_box(bm, center_x - w*0.3, center_x + w*0.3, d/2, d*1.1, h*0.2, h*0.8) 
+        add_box(bm, center_x - w*0.4, center_x + w*0.4, d/2, d*1.4, h*0.5, h*0.75)
+
 
 def add_base(bm, center_x, props):
     h, w = props.base_height, props.base_width
@@ -179,6 +286,7 @@ def add_base(bm, center_x, props):
             z0, z1 = i * step_h, (i + 1) * step_h
             add_box(bm, center_x - target_w * 0.5, center_x + target_w * 0.5, -target_d * 0.5, target_d * 0.5, z0, z1)
 
+
 def add_capital(bm, center_x, props):
     z_top = props.stambha_height
     z_bottom = z_top - props.capital_height
@@ -233,30 +341,21 @@ def add_capital(bm, center_x, props):
         
     elif props.capital_style == "IONIC":
         res = props.trim_resolution
-        
-        # Lower necking ring (Astragal)
         neck_h = ch * 0.15
         add_prism_column(bm, center_x, sw * 1.15, sd * 1.15, z_bottom, z_bottom + neck_h, sides=res)
         
-        # Central Echinus (Bulging circular cushion under the scrolls)
         echinus_w = w * 0.8 * props.capital_ionic_cushion_bulge
         echinus_d = props.capital_depth * 0.85
         add_tapered_prism(bm, center_x, sw * 1.15, sd * 1.15, echinus_w, echinus_d, z_bottom + neck_h, z_top - ch * 0.15, sides=res)
         
-        # Volutes (Scrolls generating horizontally)
         v_rad = (ch * 0.35) * props.capital_ionic_volute_scale
         v_ext = (w * 0.45) * props.capital_ionic_scroll_extension
         v_depth = props.capital_depth * 1.05
-        v_cz = z_top - ch * 0.35  # Center height of the spirals
+        v_cz = z_top - ch * 0.35 
         
-        # Left and Right Horizontal Scroll Faces
         add_horizontal_cylinder(bm, center_x - v_ext, 0, v_cz, v_rad, v_depth, sides=res)
         add_horizontal_cylinder(bm, center_x + v_ext, 0, v_cz, v_rad, v_depth, sides=res)
-        
-        # Connecting bolster (canalis) bridging the two scrolls
         add_box(bm, center_x - v_ext, center_x + v_ext, -v_depth * 0.4, v_depth * 0.4, v_cz - v_rad * 0.6, v_cz + v_rad * 0.8)
-        
-        # Top Abacus (Flat molded slab supporting the beam)
         add_box(bm, center_x - w * 0.5, center_x + w * 0.5, -cd, cd, z_top - ch * 0.15, z_top)
         
     elif props.capital_style == "DOUGONG":
