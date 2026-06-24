@@ -37,7 +37,34 @@ class VIEW3D_PT_arch_generator(Panel):
             box.label(text="System Configuration", icon="TOOL_SETTINGS")
             box.prop(props, "mode")
             box.prop(props, "frame_type")
+            
+            box.separator()
             box.prop(props, "arch_style")
+            
+            # Dynamic Arch Profile Customizations
+            if props.arch_style in {"HORSESHOE", "OGEE", "TUDOR", "TREFOIL", "LANCET", "FLAT", "CORBELLED", "MUGHAL"}:
+                abox = box.box()
+                abox.label(text="Arch Profile Customizations", icon="MOD_CURVE")
+                if props.arch_style == "HORSESHOE":
+                    abox.prop(props, "arch_horseshoe_pinch")
+                elif props.arch_style == "OGEE":
+                    abox.prop(props, "arch_ogee_inflection")
+                elif props.arch_style == "TUDOR":
+                    abox.prop(props, "arch_tudor_corner")
+                elif props.arch_style == "TREFOIL":
+                    abox.prop(props, "arch_trefoil_lobe_size")
+                elif props.arch_style == "LANCET":
+                    abox.prop(props, "arch_lancet_sharpness")
+                elif props.arch_style == "FLAT":
+                    abox.prop(props, "arch_flat_camber")
+                elif props.arch_style == "CORBELLED":
+                    abox.prop(props, "arch_corbel_steps")
+                elif props.arch_style == "MUGHAL":
+                    abox.prop(props, "mughal_window_style")
+                    abox.prop(props, "mughal_cusps_count")
+                    abox.prop(props, "mughal_cusp_depth")
+                    abox.prop(props, "mughal_cusp_sharpness")
+                    abox.prop(props, "mughal_shoulder_height")
 
             # Global Dimensions
             box = layout.box()
@@ -59,7 +86,6 @@ class VIEW3D_PT_arch_generator(Panel):
                 box.label(text="Pillar Configuration", icon="MESH_CYLINDER")
                 box.prop(props, "pillar_style")
                 
-                # Dynamic Pillar Shaft Customizations
                 if props.pillar_style in {"FLUTED", "REED", "SOLOMONIC"}:
                     box.prop(props, "flute_count")
                     box.prop(props, "flute_depth")
@@ -78,7 +104,6 @@ class VIEW3D_PT_arch_generator(Panel):
                 col.label(text="Base Trim Dimensions:")
                 col.prop(props, "base_style")
                 
-                # Dynamic Base Params
                 if props.base_style in {"SQUARE", "CIRCULAR", "PYRAMID"}:
                     col.prop(props, "base_step_count")
                 if props.base_style in {"CIRCULAR", "ATTIC", "EGYPTIAN", "PADMA"}:
@@ -99,7 +124,6 @@ class VIEW3D_PT_arch_generator(Panel):
                 col.label(text="Capital Trim Dimensions:")
                 col.prop(props, "capital_style")
                 
-                # Dynamic Capital Params
                 if props.capital_style in {"SQUARE", "CIRCULAR", "PYRAMID"}:
                     col.prop(props, "capital_step_count")
                 if props.capital_style in {"CIRCULAR", "IONIC", "AMALAKA", "DOUGONG", "PADMA"}:
@@ -115,15 +139,6 @@ class VIEW3D_PT_arch_generator(Panel):
                 col.prop(props, "capital_width")
                 col.prop(props, "capital_height")
                 col.prop(props, "capital_depth")
-
-            if props.arch_style == "MUGHAL":
-                box = layout.box()
-                box.label(text="Mughal Cusp Controls", icon="MOD_BEVEL")
-                box.prop(props, "mughal_window_style")
-                box.prop(props, "mughal_cusps_count")
-                box.prop(props, "mughal_cusp_depth")
-                box.prop(props, "mughal_cusp_sharpness")
-                box.prop(props, "mughal_shoulder_height")
 
             box = layout.box()
             box.label(text="Structural Anchors", icon="MOD_BUILD")

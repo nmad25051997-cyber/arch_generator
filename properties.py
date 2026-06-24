@@ -47,11 +47,29 @@ class ArchProperties(PropertyGroup):
             ("RAJASTHANI", "Rajasthani (Ornate Flared)", "Flared ornate profiles with sharp accent crowns"),
             ("BISHNUPURI", "Bishnupuri (Terracotta Rippled)", "Complex historical layered terracotta wave structures"),
             ("ROMAN", "Roman (Semi-Circular)", "Perfect mathematical continuous half-circle opening"),
-            ("GOTHIC", "Gothic (Pointed Equilateral)", "Clean structural pointed peak architecture")
+            ("GOTHIC", "Gothic (Pointed Equilateral)", "Clean structural pointed peak architecture"),
+            ("HORSESHOE", "Horseshoe (Moorish)", "Striking circular arch that pinches inward at the base"),
+            ("OGEE", "Ogee (Persian / Venetian)", "Elegant S-curve reversing from convex to concave"),
+            ("TUDOR", "Tudor (Four-Centered)", "Flattened, wide pointed arch with tight corner radiuses"),
+            ("SEGMENTAL", "Segmental (Shallow)", "Robust, shallow slice of a massive circle"),
+            ("TREFOIL", "Trefoil (Gothic Tracery)", "Three-lobed overlapping clover arch"),
+            ("LANCET", "Lancet (Sharp Gothic)", "Extremely tall, sharp, and narrow pointed arch"),
+            ("FLAT", "Flat (Jack Arch)", "Horizontal structural opening with slight camber"),
+            ("MOON", "Moon Gate (Chinese)", "Continuous massive circular garden passageway"),
+            ("CORBELLED", "Corbelled (Mayan/Early Indian)", "Jagged structural step pyramid arch")
         ],
         default="BENGALI",
         update=update_callback
     )
+
+    # New Arch Customization Sliders
+    arch_horseshoe_pinch: FloatProperty(name="Base Pinch Depth", default=0.25, min=0.0, max=0.6, update=update_callback)
+    arch_ogee_inflection: FloatProperty(name="Curve Inflection Height", default=0.5, min=0.2, max=0.8, update=update_callback)
+    arch_tudor_corner: FloatProperty(name="Corner Radius", default=0.2, min=0.05, max=0.5, update=update_callback)
+    arch_trefoil_lobe_size: FloatProperty(name="Lobe Pinch Depth", default=0.4, min=0.1, max=0.8, update=update_callback)
+    arch_lancet_sharpness: FloatProperty(name="Peak Sharpness", default=1.8, min=1.1, max=3.5, update=update_callback)
+    arch_flat_camber: FloatProperty(name="Upward Camber", default=0.05, min=0.0, max=0.3, update=update_callback)
+    arch_corbel_steps: IntProperty(name="Corbel Step Count", default=8, min=3, max=32, update=update_callback)
 
     width: FloatProperty(name="Span Width", default=3.0, min=0.5, max=50.0, update=update_callback)
     height: FloatProperty(name="Arch Rise Height", default=1.5, min=0.1, max=20.0, update=update_callback)
@@ -86,7 +104,6 @@ class ArchProperties(PropertyGroup):
     flute_count: IntProperty(name="Flute Rib Count", default=8, min=4, max=64, update=update_callback)
     flute_depth: FloatProperty(name="Flute Rib Depth", default=0.10, min=0.0, max=0.5, update=update_callback)
 
-    # Global Pillar Customizations
     pillar_solomonic_twists: FloatProperty(name="Spiral Revolutions", default=1.5, min=0.1, max=10.0, update=update_callback)
     pillar_entasis_bulge: FloatProperty(name="Entasis Bulge Ratio", default=0.15, min=0.0, max=1.0, update=update_callback)
     pillar_hoysala_rings: IntProperty(name="Lathe Ring Count", default=12, min=3, max=50, update=update_callback)
@@ -94,16 +111,13 @@ class ArchProperties(PropertyGroup):
     trim_resolution: IntProperty(name="Circular Resolution", default=32, min=4, max=128, description="Set to 8 for Octagons, 32+ for Smooth circles", update=update_callback)
     base_step_count: IntProperty(name="Base Steps/Rings", default=3, min=1, max=10, update=update_callback)
 
-    # Attic Base Customizations
     base_attic_plinth_ratio: FloatProperty(name="Plinth Height Ratio", default=0.3, min=0.1, max=0.8, update=update_callback)
     base_attic_torus_bulge: FloatProperty(name="Torus (Ring) Bulge", default=1.0, min=0.1, max=2.0, update=update_callback)
     base_attic_scotia_depth: FloatProperty(name="Scotia (Groove) Depth", default=0.8, min=0.0, max=2.0, update=update_callback)
 
-    # Padma Customizations
     padma_petals: IntProperty(name="Lotus Petal Count", default=16, min=4, max=64, update=update_callback)
     padma_depth: FloatProperty(name="Petal Ridge Depth", default=0.15, min=0.0, max=1.0, update=update_callback)
 
-    # Ionic Customizations
     capital_ionic_volute_scale: FloatProperty(name="Volute Radius (Scale)", default=1.0, min=0.2, max=2.5, update=update_callback)
     capital_ionic_scroll_extension: FloatProperty(name="Volute Spread Width", default=1.0, min=0.5, max=2.5, update=update_callback)
     capital_ionic_cushion_bulge: FloatProperty(name="Echinus Bulge (Cushion)", default=1.0, min=0.5, max=2.0, update=update_callback)
