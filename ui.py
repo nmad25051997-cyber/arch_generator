@@ -71,15 +71,18 @@ class VIEW3D_PT_arch_generator(Panel):
                 col.label(text="Base Trim Dimensions:")
                 col.prop(props, "base_style")
                 
-                # Show dynamic parametric sliders based on selected style
+                # Dynamic Base Params
                 if props.base_style in {"SQUARE", "CIRCULAR", "PYRAMID"}:
                     col.prop(props, "base_step_count")
-                if props.base_style in {"CIRCULAR", "ATTIC", "PADMA", "EGYPTIAN"}:
+                if props.base_style in {"CIRCULAR", "ATTIC", "EGYPTIAN"}:
                     col.prop(props, "trim_resolution")
                 if props.base_style == "ATTIC":
                     col.prop(props, "base_attic_plinth_ratio")
                     col.prop(props, "base_attic_torus_bulge")
                     col.prop(props, "base_attic_scotia_depth")
+                if props.base_style == "PADMA":
+                    col.prop(props, "padma_petals")
+                    col.prop(props, "padma_depth")
                     
                 col.prop(props, "base_width")
                 col.prop(props, "base_depth")
@@ -89,11 +92,14 @@ class VIEW3D_PT_arch_generator(Panel):
                 col.label(text="Capital Trim Dimensions:")
                 col.prop(props, "capital_style")
                 
-                # Show dynamic parametric sliders based on selected style
+                # Dynamic Capital Params
                 if props.capital_style in {"SQUARE", "CIRCULAR", "PYRAMID"}:
                     col.prop(props, "capital_step_count")
                 if props.capital_style in {"CIRCULAR", "IONIC", "AMALAKA", "DOUGONG"}:
                     col.prop(props, "trim_resolution")
+                if props.capital_style == "PADMA":
+                    col.prop(props, "padma_petals")
+                    col.prop(props, "padma_depth")
                     
                 col.prop(props, "capital_width")
                 col.prop(props, "capital_height")

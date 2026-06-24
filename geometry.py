@@ -55,7 +55,7 @@ def add_prism_column(bm, center_x, width, depth, z0, z1, sides=32, fluted=False,
         except: pass
 
 def add_tapered_prism(bm, center_x, w0, d0, w1, d1, z0, z1, sides=32):
-    """Creates a smooth circular tube that transitions between two different widths (tapered cylinder)."""
+    """Creates a smooth circular tube that transitions between two different widths."""
     rx0, ry0 = w0 * 0.5, d0 * 0.5
     rx1, ry1 = w1 * 0.5, d1 * 0.5
     bottom, top = [], []
@@ -64,6 +64,36 @@ def add_tapered_prism(bm, center_x, w0, d0, w1, d1, z0, z1, sides=32):
         theta = 2 * math.pi * i / sides
         bottom.append(bm.verts.new((center_x + math.cos(theta) * rx0, math.sin(theta) * ry0, z0)))
         top.append(bm.verts.new((center_x + math.cos(theta) * rx1, math.sin(theta) * ry1, z1)))
+
+    try: bm.faces.new(tuple(reversed(bottom)))
+    except: pass
+    try: bm.faces.new(tuple(top))
+    except: pass
+
+    for i in range(sides):
+        j = (i + 1) % sides
+        try: bm.faces.new((bottom[i], bottom[j], top[j], top[i]))
+        except: pass
+
+def add_padma_layer(bm, center_x, w0, d0, w1, d1, z0, z1, sides, petals, depth, fade0, fade1):
+    """Sculpts overlapping curved ridges to mimic the geometry of traditional Lotus petals."""
+    rx0, ry0 = w0 * 0.5, d0 * 0.5
+    rx1, ry1 = w1 * 0.5, d1 * 0.5
+    bottom, top = [], []
+
+    for i in range(sides):
+        theta = 2 * math.pi * i / sides
+        
+        # Absolute sine function creates sharp inner creases and rounded outer lobes
+        petal_shape = abs(math.sin(theta * petals * 0.5)) ** 1.2
+        bump = depth * petal_shape
+
+        # Fade controls allow the petals to seamlessly blend into the flat shaft/plinth
+        f0 = 1.0 + bump * fade0
+        f1 = 1.0 + bump * fade1
+
+        bottom.append(bm.verts.new((center_x + math.cos(theta) * rx0 * f0, math.sin(theta) * ry0 * f0, z0)))
+        top.append(bm.verts.new((center_x + math.cos(theta) * rx1 * f1, math.sin(theta) * ry1 * f1, z1)))
 
     try: bm.faces.new(tuple(reversed(bottom)))
     except: pass
@@ -87,79 +117,61 @@ def add_base(bm, center_x, props):
             t = i / (steps - 1) if steps > 1 else 0.0
             target_w = w * (1.0 - t) + (sw * 1.1) * t
             target_d = props.base_depth * (1.0 - t) + (sd * 1.1) * t
-            
-            z0 = i * step_h
-            z1 = (i + 1) * step_h
+            z0, z1 = i * step_h, (i + 1) * step_h
             add_prism_column(bm, center_x, target_w, target_d, z0, z1, sides=props.trim_resolution)
             
     elif props.base_style == "PYRAMID":
         steps = props.base_step_count
         step_h = h / steps
         for i in range(steps):
-            t0 = i / steps
-            t1 = (i + 1) / steps
-            
-            w0 = w * (1.0 - t0) + (sw * 1.1) * t0
-            d0 = props.base_depth * (1.0 - t0) + (sd * 1.1) * t0
-            w1 = w * (1.0 - t1) + (sw * 1.1) * t1
-            d1 = props.base_depth * (1.0 - t1) + (sd * 1.1) * t1
-            
-            z0 = i * step_h
-            z1 = (i + 1) * step_h
+            t0, t1 = i / steps, (i + 1) / steps
+            w0, d0 = w * (1.0 - t0) + (sw * 1.1) * t0, props.base_depth * (1.0 - t0) + (sd * 1.1) * t0
+            w1, d1 = w * (1.0 - t1) + (sw * 1.1) * t1, props.base_depth * (1.0 - t1) + (sd * 1.1) * t1
+            z0, z1 = i * step_h, (i + 1) * step_h
             add_tapered_box(bm, center_x, 0, w0, d0, w1, d1, z0, z1)
             
     elif props.base_style == "ATTIC":
-        # Square Plinth Base
         ph = h * props.base_attic_plinth_ratio
         add_box(bm, center_x - w * 0.5, center_x + w * 0.5, -bd, bd, 0, ph)
-        
-        # Smooth Torus and Scotia rings generated parametrically via sine waves
-        ring_h = h - ph
-        steps = 16 # Vertical curve resolution
+        ring_h, steps = h - ph, 16
         
         def get_attic_radius(t):
             base_r = sw * 1.05
-            if t < 0.4:
-                # Lower Convex Torus Ring
-                lt = t / 0.4
-                return base_r + (w * 0.95 - base_r) * props.base_attic_torus_bulge * math.sin(lt * math.pi)
-            elif t < 0.7:
-                # Concave Scotia Groove
-                st = (t - 0.4) / 0.3
-                return base_r - (sw * 0.2) * props.base_attic_scotia_depth * math.sin(st * math.pi)
-            else:
-                # Upper Convex Torus Ring
-                ut = (t - 0.7) / 0.3
-                return base_r + (w * 0.8 - base_r) * props.base_attic_torus_bulge * math.sin(ut * math.pi)
+            if t < 0.4: return base_r + (w * 0.95 - base_r) * props.base_attic_torus_bulge * math.sin((t / 0.4) * math.pi)
+            elif t < 0.7: return base_r - (sw * 0.2) * props.base_attic_scotia_depth * math.sin(((t - 0.4) / 0.3) * math.pi)
+            else: return base_r + (w * 0.8 - base_r) * props.base_attic_torus_bulge * math.sin(((t - 0.7) / 0.3) * math.pi)
 
         for i in range(steps):
-            t0 = i / steps
-            t1 = (i + 1) / steps
-            
-            w0 = get_attic_radius(t0)
-            w1 = get_attic_radius(t1)
+            t0, t1 = i / steps, (i + 1) / steps
+            w0, w1 = get_attic_radius(t0), get_attic_radius(t1)
             ratio = props.base_depth / w if w > 0 else 1.0
-            
-            z0 = ph + t0 * ring_h
-            z1 = ph + t1 * ring_h
+            z0, z1 = ph + t0 * ring_h, ph + t1 * ring_h
             add_tapered_prism(bm, center_x, w0, w0 * ratio, w1, w1 * ratio, z0, z1, sides=props.trim_resolution)
             
     elif props.base_style == "PADMA":
-        steps = 8
+        steps = 16 # Vertical S-curve resolution
+        sides = max(32, props.padma_petals * 4) # Ensure enough poly density for petals
+
+        # Small flat plinth anchoring the base
+        plinth_h = h * 0.15
+        add_prism_column(bm, center_x, w, props.base_depth, 0, plinth_h, sides=sides)
+
+        padma_h = h - plinth_h
         for i in range(steps):
-            t0 = i / steps
-            t1 = (i + 1) / steps
-            factor0 = 1.0 + 0.35 * math.sin(t0 * math.pi)
-            factor1 = 1.0 + 0.35 * math.sin(t1 * math.pi)
-            
-            w0, d0 = sw * factor0 * (w / sw * 0.6), sd * factor0 * (props.base_depth / sd * 0.6)
-            w1, d1 = sw * factor1 * (w / sw * 0.6), sd * factor1 * (props.base_depth / sd * 0.6)
-            
-            if i == steps - 1:
-                w1, d1 = sw, sd
-                
-            # Upgraded from tapered box to pure circular tapering prism!
-            add_tapered_prism(bm, center_x, w0, d0, w1, d1, h * t0, h * t1, sides=props.trim_resolution)
+            t0, t1 = i / steps, (i + 1) / steps
+
+            # Perfect Cyma Recta Ogee S-curve mapping (flares out at bottom, curves gently into shaft)
+            s0 = 0.5 - 0.5 * math.cos(t0 * math.pi)
+            s1 = 0.5 - 0.5 * math.cos(t1 * math.pi)
+
+            w0, d0 = w * (1.0 - s0) + sw * s0, props.base_depth * (1.0 - s0) + sd * s0
+            w1, d1 = w * (1.0 - s1) + sw * s1, props.base_depth * (1.0 - s1) + sd * s1
+
+            # Petal ridges are sharpest at the wide base (t=0) and fade completely into the column (t=1)
+            fade0, fade1 = 1.0 - t0, 1.0 - t1
+            z0, z1 = plinth_h + t0 * padma_h, plinth_h + t1 * padma_h
+
+            add_padma_layer(bm, center_x, w0, d0, w1, d1, z0, z1, sides, props.padma_petals, props.padma_depth, fade0, fade1)
             
     elif props.base_style == "EGYPTIAN":
         add_prism_column(bm, center_x, w * 1.1, props.base_depth * 1.1, 0, h * 0.8, sides=props.trim_resolution)
@@ -172,9 +184,7 @@ def add_base(bm, center_x, props):
             t = i / (steps - 1) if steps > 1 else 0.0
             target_w = w * (1.0 - t) + (sw * 1.1) * t
             target_d = props.base_depth * (1.0 - t) + (sd * 1.1) * t
-            
-            z0 = i * step_h
-            z1 = (i + 1) * step_h
+            z0, z1 = i * step_h, (i + 1) * step_h
             add_box(bm, center_x - target_w * 0.5, center_x + target_w * 0.5, -target_d * 0.5, target_d * 0.5, z0, z1)
 
 def add_capital(bm, center_x, props):
@@ -193,34 +203,51 @@ def add_capital(bm, center_x, props):
             t = i / (steps - 1) if steps > 1 else 1.0
             target_w = (sw * 1.1) * (1.0 - t) + w * t
             target_d = (sd * 1.1) * (1.0 - t) + props.capital_depth * t
-            
-            z0 = z_bottom + i * step_h
-            z1 = z_bottom + (i + 1) * step_h
+            z0, z1 = z_bottom + i * step_h, z_bottom + (i + 1) * step_h
             add_prism_column(bm, center_x, target_w, target_d, z0, z1, sides=props.trim_resolution)
             
     elif props.capital_style == "PYRAMID":
         steps = props.capital_step_count
         step_h = ch / steps
         for i in range(steps):
-            t0 = i / steps
-            t1 = (i + 1) / steps
-            
-            w0 = (sw * 1.1) * (1.0 - t0) + w * t0
-            d0 = (sd * 1.1) * (1.0 - t0) + props.capital_depth * t0
-            w1 = (sw * 1.1) * (1.0 - t1) + w * t1
-            d1 = (sd * 1.1) * (1.0 - t1) + props.capital_depth * t1
-            
-            z0 = z_bottom + i * step_h
-            z1 = z_bottom + (i + 1) * step_h
+            t0, t1 = i / steps, (i + 1) / steps
+            w0, d0 = (sw * 1.1) * (1.0 - t0) + w * t0, (sd * 1.1) * (1.0 - t0) + props.capital_depth * t0
+            w1, d1 = (sw * 1.1) * (1.0 - t1) + w * t1, (sd * 1.1) * (1.0 - t1) + props.capital_depth * t1
+            z0, z1 = z_bottom + i * step_h, z_bottom + (i + 1) * step_h
             add_tapered_box(bm, center_x, 0, w0, d0, w1, d1, z0, z1)
             
     elif props.capital_style == "AMALAKA":
         add_prism_column(bm, center_x, sw * 1.1, sd * 1.1, z_bottom, z_bottom + ch * 0.2, sides=props.trim_resolution)
-        mid_z0 = z_bottom + ch * 0.2
-        mid_z1 = z_top - ch * 0.2
+        mid_z0, mid_z1 = z_bottom + ch * 0.2, z_top - ch * 0.2
         add_prism_column(bm, center_x, w * 1.2, props.capital_depth * 1.2, mid_z0, mid_z1, sides=props.trim_resolution, 
                          fluted=True, flute_count=16, flute_depth=0.15)
         add_box(bm, center_x - w * 0.45, center_x + w * 0.45, -cd * 0.9, cd * 0.9, mid_z1, z_top)
+
+    elif props.capital_style == "PADMA":
+        steps = 16
+        sides = max(32, props.padma_petals * 4)
+
+        abacus_h = ch * 0.15
+        padma_h = ch - abacus_h
+        
+        # Solid square structural abacus block holding the ceiling
+        add_box(bm, center_x - w * 0.45, center_x + w * 0.45, -cd * 0.9, cd * 0.9, z_top - abacus_h, z_top)
+
+        for i in range(steps):
+            t0, t1 = i / steps, (i + 1) / steps
+
+            # Upright Cyma S-curve mapping (flares out from shaft up toward the ceiling)
+            s0 = 0.5 - 0.5 * math.cos(t0 * math.pi)
+            s1 = 0.5 - 0.5 * math.cos(t1 * math.pi)
+
+            w0, d0 = sw * (1.0 - s0) + w * 0.9 * s0, sd * (1.0 - s0) + props.capital_depth * 0.9 * s0
+            w1, d1 = sw * (1.0 - s1) + w * 0.9 * s1, sd * (1.0 - s1) + props.capital_depth * 0.9 * s1
+
+            # For capitals, the petals flare out at the top (t=1), so fade increases going up
+            fade0, fade1 = t0, t1
+            z0, z1 = z_bottom + t0 * padma_h, z_bottom + t1 * padma_h
+
+            add_padma_layer(bm, center_x, w0, d0, w1, d1, z0, z1, sides, props.padma_petals, props.padma_depth, fade0, fade1)
         
     elif props.capital_style == "IONIC":
         add_prism_column(bm, center_x, sw * 1.15, sd * 1.15, z_bottom, z_bottom + ch * 0.25, sides=props.trim_resolution)
@@ -243,9 +270,7 @@ def add_capital(bm, center_x, props):
             t = i / (steps - 1) if steps > 1 else 1.0
             target_w = (sw * 1.1) * (1.0 - t) + w * t
             target_d = (sd * 1.1) * (1.0 - t) + props.capital_depth * t
-            
-            z0 = z_bottom + i * step_h
-            z1 = z_bottom + (i + 1) * step_h
+            z0, z1 = z_bottom + i * step_h, z_bottom + (i + 1) * step_h
             add_box(bm, center_x - target_w * 0.5, center_x + target_w * 0.5, -target_d * 0.5, target_d * 0.5, z0, z1)
 
 def add_spring_blocks(bm, props, center_x):
