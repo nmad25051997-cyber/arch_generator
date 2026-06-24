@@ -74,7 +74,7 @@ class VIEW3D_PT_arch_generator(Panel):
                 # Dynamic Base Params
                 if props.base_style in {"SQUARE", "CIRCULAR", "PYRAMID"}:
                     col.prop(props, "base_step_count")
-                if props.base_style in {"CIRCULAR", "ATTIC", "EGYPTIAN"}:
+                if props.base_style in {"CIRCULAR", "ATTIC", "EGYPTIAN", "PADMA"}:
                     col.prop(props, "trim_resolution")
                 if props.base_style == "ATTIC":
                     col.prop(props, "base_attic_plinth_ratio")
@@ -95,11 +95,15 @@ class VIEW3D_PT_arch_generator(Panel):
                 # Dynamic Capital Params
                 if props.capital_style in {"SQUARE", "CIRCULAR", "PYRAMID"}:
                     col.prop(props, "capital_step_count")
-                if props.capital_style in {"CIRCULAR", "IONIC", "AMALAKA", "DOUGONG"}:
+                if props.capital_style in {"CIRCULAR", "IONIC", "AMALAKA", "DOUGONG", "PADMA"}:
                     col.prop(props, "trim_resolution")
                 if props.capital_style == "PADMA":
                     col.prop(props, "padma_petals")
                     col.prop(props, "padma_depth")
+                if props.capital_style == "IONIC":
+                    col.prop(props, "capital_ionic_volute_scale")
+                    col.prop(props, "capital_ionic_scroll_extension")
+                    col.prop(props, "capital_ionic_cushion_bulge")
                     
                 col.prop(props, "capital_width")
                 col.prop(props, "capital_height")

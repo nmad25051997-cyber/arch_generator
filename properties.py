@@ -90,6 +90,11 @@ class ArchProperties(PropertyGroup):
     padma_petals: IntProperty(name="Lotus Petal Count", default=16, min=4, max=64, update=update_callback)
     padma_depth: FloatProperty(name="Petal Ridge Depth", default=0.15, min=0.0, max=1.0, update=update_callback)
 
+    # Ionic Customizations
+    capital_ionic_volute_scale: FloatProperty(name="Volute Radius (Scale)", default=1.0, min=0.2, max=2.5, update=update_callback)
+    capital_ionic_scroll_extension: FloatProperty(name="Volute Spread Width", default=1.0, min=0.5, max=2.5, update=update_callback)
+    capital_ionic_cushion_bulge: FloatProperty(name="Echinus Bulge (Cushion)", default=1.0, min=0.5, max=2.0, update=update_callback)
+
     base_style: EnumProperty(
         name="Base Shape",
         items=[
