@@ -22,7 +22,7 @@ class VIEW3D_PT_arch_generator(Panel):
             if not is_mansion:
                 layout.separator()
                 box = layout.box()
-                box.label(text="Select a Mansion to edit its settings.", icon="INFO")
+                box.label(text="Select an Arch to edit its settings.", icon="INFO")
                 return
 
             if not hasattr(obj, "arch_props"):
@@ -70,13 +70,17 @@ class VIEW3D_PT_arch_generator(Panel):
                 col = box.column(align=True)
                 col.label(text="Base Trim Dimensions:")
                 col.prop(props, "base_style")
+                if props.base_style == "SQUARE":
+                    col.prop(props, "base_square_steps")
                 col.prop(props, "base_width")
-                col.prop(props, "base_depth")  # Visible inside the panel
+                col.prop(props, "base_depth")
                 col.prop(props, "base_height")
                 
                 col.separator()
                 col.label(text="Capital Trim Dimensions:")
                 col.prop(props, "capital_style")
+                if props.capital_style == "SQUARE":
+                    col.prop(props, "capital_square_steps")
                 col.prop(props, "capital_width")
                 col.prop(props, "capital_height")
                 col.prop(props, "capital_depth")

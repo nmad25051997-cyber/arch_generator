@@ -96,10 +96,16 @@ def add_base(bm, center_x, props):
         add_tapered_box(bm, center_x, 0, w * 1.1, props.base_depth * 1.1, sw, sd, h * 0.8, h)
         
     else: # SQUARE
-        add_box(bm, center_x - w * 0.5, center_x + w * 0.5, -bd, bd, 0, h * 0.4)
-        add_box(bm, center_x - w * 0.42, center_x + w * 0.42, -props.base_depth * 0.42, props.base_depth * 0.42, h * 0.4, h * 0.7)
-        add_box(bm, center_x - sw * 0.6, center_x + sw * 0.6, -sd * 0.6, sd * 0.6, h * 0.7, h)
-
+        steps = props.base_square_steps
+        step_h = h / steps
+        for i in range(steps):
+            t = i / (steps - 1) if steps > 1 else 0.0
+            target_w = w * (1.0 - t) + (sw * 1.1) * t
+            target_d = props.base_depth * (1.0 - t) + (sd * 1.1) * t
+            
+            z0 = i * step_h
+            z1 = (i + 1) * step_h
+            add_box(bm, center_x - target_w * 0.5, center_x + target_w * 0.5, -target_d * 0.5, target_d * 0.5, z0, z1)
 
 def add_capital(bm, center_x, props):
     z_top = props.stambha_height
@@ -143,9 +149,16 @@ def add_capital(bm, center_x, props):
         add_box(bm, center_x - w * 0.55, center_x + w * 0.55, -cd, cd, z_bottom + h_step * 3, z_top)
         
     else: # SQUARE
-        add_box(bm, center_x - sw * 0.6, center_x + sw * 0.6, -sd * 0.6, sd * 0.6, z_bottom, z_bottom + ch * 0.3)
-        add_box(bm, center_x - w * 0.42, center_x + w * 0.42, -cd * 0.84, cd * 0.84, z_bottom + ch * 0.3, z_bottom + ch * 0.65)
-        add_box(bm, center_x - w * 0.5, center_x + w * 0.5, -cd, cd, z_bottom + ch * 0.65, z_top)
+        steps = props.capital_square_steps
+        step_h = ch / steps
+        for i in range(steps):
+            t = i / (steps - 1) if steps > 1 else 1.0
+            target_w = (sw * 1.1) * (1.0 - t) + w * t
+            target_d = (sd * 1.1) * (1.0 - t) + props.capital_depth * t
+            
+            z0 = z_bottom + i * step_h
+            z1 = z_bottom + (i + 1) * step_h
+            add_box(bm, center_x - target_w * 0.5, center_x + target_w * 0.5, -target_d * 0.5, target_d * 0.5, z0, z1)
 
 def add_spring_blocks(bm, props, center_x):
     if not props.enable_spring_block: return
