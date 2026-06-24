@@ -74,8 +74,12 @@ class VIEW3D_PT_arch_generator(Panel):
                 # Show dynamic parametric sliders based on selected style
                 if props.base_style in {"SQUARE", "CIRCULAR", "PYRAMID"}:
                     col.prop(props, "base_step_count")
-                if props.base_style == "CIRCULAR":
+                if props.base_style in {"CIRCULAR", "ATTIC", "PADMA", "EGYPTIAN"}:
                     col.prop(props, "trim_resolution")
+                if props.base_style == "ATTIC":
+                    col.prop(props, "base_attic_plinth_ratio")
+                    col.prop(props, "base_attic_torus_bulge")
+                    col.prop(props, "base_attic_scotia_depth")
                     
                 col.prop(props, "base_width")
                 col.prop(props, "base_depth")
@@ -88,7 +92,7 @@ class VIEW3D_PT_arch_generator(Panel):
                 # Show dynamic parametric sliders based on selected style
                 if props.capital_style in {"SQUARE", "CIRCULAR", "PYRAMID"}:
                     col.prop(props, "capital_step_count")
-                if props.capital_style == "CIRCULAR":
+                if props.capital_style in {"CIRCULAR", "IONIC", "AMALAKA", "DOUGONG"}:
                     col.prop(props, "trim_resolution")
                     
                 col.prop(props, "capital_width")

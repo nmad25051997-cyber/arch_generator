@@ -78,10 +78,14 @@ class ArchProperties(PropertyGroup):
     flute_count: IntProperty(name="Flute Rib Count", default=8, min=4, max=64, update=update_callback)
     flute_depth: FloatProperty(name="Flute Rib Depth", default=0.10, min=0.0, max=0.5, update=update_callback)
 
-    # Universal structural trimmings
     trim_resolution: IntProperty(name="Circular Resolution", default=32, min=4, max=128, description="Set to 8 for Octagons, 32+ for Smooth circles", update=update_callback)
 
     base_step_count: IntProperty(name="Base Steps/Rings", default=3, min=1, max=10, update=update_callback)
+
+    # Attic Base Customizations
+    base_attic_plinth_ratio: FloatProperty(name="Plinth Height Ratio", default=0.3, min=0.1, max=0.8, update=update_callback)
+    base_attic_torus_bulge: FloatProperty(name="Torus (Ring) Bulge", default=1.0, min=0.1, max=2.0, update=update_callback)
+    base_attic_scotia_depth: FloatProperty(name="Scotia (Groove) Depth", default=0.8, min=0.0, max=2.0, update=update_callback)
 
     base_style: EnumProperty(
         name="Base Shape",
