@@ -6,18 +6,17 @@ version = "1.0.0"
 
 name = "Arch Generator"
 
-tagline = "Procedural architecture and arch generator"
+tagline = "Generate procedural architectural arches, pillars and structures"
 
 maintainer = "Aniruddhya Goswami"
 
 type = "add-on"
 
-website = "https://github.com/Aniruddhyagoswami/arch-generator"
+website = "https://github.com/Aniruddhyagoswami/arch_generator"
 
 tags = [
   "Modeling",
-  "Add Mesh",
-  "Architecture"
+  "Add Mesh"
 ]
 
 blender_version_min = "5.0.0"
