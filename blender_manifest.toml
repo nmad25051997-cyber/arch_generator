@@ -1,0 +1,27 @@
+schema_version = "1.0.0"
+
+id = "arch_generator"
+
+version = "1.0.0"
+
+name = "Arch Generator"
+
+tagline = "Procedural architecture and arch generator"
+
+maintainer = "Aniruddhya Goswami"
+
+type = "add-on"
+
+website = "https://github.com/Aniruddhyagoswami/arch-generator"
+
+tags = [
+  "Modeling",
+  "Add Mesh",
+  "Architecture"
+]
+
+blender_version_min = "5.0.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later"
+]
