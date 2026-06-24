@@ -70,8 +70,13 @@ class VIEW3D_PT_arch_generator(Panel):
                 col = box.column(align=True)
                 col.label(text="Base Trim Dimensions:")
                 col.prop(props, "base_style")
-                if props.base_style == "SQUARE":
-                    col.prop(props, "base_square_steps")
+                
+                # Show dynamic parametric sliders based on selected style
+                if props.base_style in {"SQUARE", "CIRCULAR", "PYRAMID"}:
+                    col.prop(props, "base_step_count")
+                if props.base_style == "CIRCULAR":
+                    col.prop(props, "trim_resolution")
+                    
                 col.prop(props, "base_width")
                 col.prop(props, "base_depth")
                 col.prop(props, "base_height")
@@ -79,8 +84,13 @@ class VIEW3D_PT_arch_generator(Panel):
                 col.separator()
                 col.label(text="Capital Trim Dimensions:")
                 col.prop(props, "capital_style")
-                if props.capital_style == "SQUARE":
-                    col.prop(props, "capital_square_steps")
+                
+                # Show dynamic parametric sliders based on selected style
+                if props.capital_style in {"SQUARE", "CIRCULAR", "PYRAMID"}:
+                    col.prop(props, "capital_step_count")
+                if props.capital_style == "CIRCULAR":
+                    col.prop(props, "trim_resolution")
+                    
                 col.prop(props, "capital_width")
                 col.prop(props, "capital_height")
                 col.prop(props, "capital_depth")

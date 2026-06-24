@@ -78,7 +78,10 @@ class ArchProperties(PropertyGroup):
     flute_count: IntProperty(name="Flute Rib Count", default=8, min=4, max=64, update=update_callback)
     flute_depth: FloatProperty(name="Flute Rib Depth", default=0.10, min=0.0, max=0.5, update=update_callback)
 
-    base_square_steps: IntProperty(name="Base Step Count", default=3, min=1, max=10, update=update_callback)
+    # Universal structural trimmings
+    trim_resolution: IntProperty(name="Circular Resolution", default=32, min=4, max=128, description="Set to 8 for Octagons, 32+ for Smooth circles", update=update_callback)
+
+    base_step_count: IntProperty(name="Base Steps/Rings", default=3, min=1, max=10, update=update_callback)
 
     base_style: EnumProperty(
         name="Base Shape",
@@ -97,7 +100,7 @@ class ArchProperties(PropertyGroup):
     base_depth: FloatProperty(name="Base Depth", default=0.72, min=0.1, max=6.0, update=update_callback)
     base_height: FloatProperty(name="Base Height", default=0.28, min=0.05, max=3.0, update=update_callback)
     
-    capital_square_steps: IntProperty(name="Capital Step Count", default=3, min=1, max=10, update=update_callback)
+    capital_step_count: IntProperty(name="Capital Steps/Rings", default=3, min=1, max=10, update=update_callback)
 
     capital_style: EnumProperty(
         name="Capital Shape",

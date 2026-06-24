@@ -60,15 +60,33 @@ def add_base(bm, center_x, props):
     sw, sd = props.stambha_width, props.stambha_depth
 
     if props.base_style == "CIRCULAR":
-        add_prism_column(bm, center_x, w, props.base_depth, 0, h * 0.4, sides=32)
-        add_prism_column(bm, center_x, w * 0.85, props.base_depth * 0.85, h * 0.4, h * 0.7, sides=32)
-        add_prism_column(bm, center_x, sw * 1.2, sd * 1.2, h * 0.7, h, sides=32)
-        
+        steps = props.base_step_count
+        step_h = h / steps
+        for i in range(steps):
+            t = i / (steps - 1) if steps > 1 else 0.0
+            target_w = w * (1.0 - t) + (sw * 1.1) * t
+            target_d = props.base_depth * (1.0 - t) + (sd * 1.1) * t
+            
+            z0 = i * step_h
+            z1 = (i + 1) * step_h
+            add_prism_column(bm, center_x, target_w, target_d, z0, z1, sides=props.trim_resolution)
+            
     elif props.base_style == "PYRAMID":
-        add_tapered_box(bm, center_x, 0, w, props.base_depth, w * 0.85, props.base_depth * 0.85, 0, h * 0.4)
-        add_tapered_box(bm, center_x, 0, w * 0.85, props.base_depth * 0.85, sw * 1.2, sd * 1.2, h * 0.4, h * 0.7)
-        add_tapered_box(bm, center_x, 0, sw * 1.2, sd * 1.2, sw, sd, h * 0.7, h)
-        
+        steps = props.base_step_count
+        step_h = h / steps
+        for i in range(steps):
+            t0 = i / steps
+            t1 = (i + 1) / steps
+            
+            w0 = w * (1.0 - t0) + (sw * 1.1) * t0
+            d0 = props.base_depth * (1.0 - t0) + (sd * 1.1) * t0
+            w1 = w * (1.0 - t1) + (sw * 1.1) * t1
+            d1 = props.base_depth * (1.0 - t1) + (sd * 1.1) * t1
+            
+            z0 = i * step_h
+            z1 = (i + 1) * step_h
+            add_tapered_box(bm, center_x, 0, w0, d0, w1, d1, z0, z1)
+            
     elif props.base_style == "ATTIC":
         add_box(bm, center_x - w * 0.5, center_x + w * 0.5, -bd, bd, 0, h * 0.3)
         add_prism_column(bm, center_x, w * 0.9, props.base_depth * 0.9, h * 0.3, h * 0.55, sides=32)
@@ -96,7 +114,7 @@ def add_base(bm, center_x, props):
         add_tapered_box(bm, center_x, 0, w * 1.1, props.base_depth * 1.1, sw, sd, h * 0.8, h)
         
     else: # SQUARE
-        steps = props.base_square_steps
+        steps = props.base_step_count
         step_h = h / steps
         for i in range(steps):
             t = i / (steps - 1) if steps > 1 else 0.0
@@ -117,15 +135,33 @@ def add_capital(bm, center_x, props):
     cd = props.capital_depth * 0.5
 
     if props.capital_style == "CIRCULAR":
-        add_prism_column(bm, center_x, sw * 1.2, sd * 1.2, z_bottom, z_bottom + ch * 0.3, sides=32)
-        add_prism_column(bm, center_x, w * 0.84, props.capital_depth * 0.84, z_bottom + ch * 0.3, z_bottom + ch * 0.65, sides=32)
-        add_prism_column(bm, center_x, w, props.capital_depth, z_bottom + ch * 0.65, z_top, sides=32)
-        
+        steps = props.capital_step_count
+        step_h = ch / steps
+        for i in range(steps):
+            t = i / (steps - 1) if steps > 1 else 1.0
+            target_w = (sw * 1.1) * (1.0 - t) + w * t
+            target_d = (sd * 1.1) * (1.0 - t) + props.capital_depth * t
+            
+            z0 = z_bottom + i * step_h
+            z1 = z_bottom + (i + 1) * step_h
+            add_prism_column(bm, center_x, target_w, target_d, z0, z1, sides=props.trim_resolution)
+            
     elif props.capital_style == "PYRAMID":
-        add_tapered_box(bm, center_x, 0, sw, sd, sw * 1.2, sd * 1.2, z_bottom, z_bottom + ch * 0.3)
-        add_tapered_box(bm, center_x, 0, sw * 1.2, sd * 1.2, w * 0.8, props.capital_depth * 0.8, z_bottom + ch * 0.3, z_bottom + ch * 0.65)
-        add_tapered_box(bm, center_x, 0, w * 0.8, props.capital_depth * 0.8, w, props.capital_depth, z_bottom + ch * 0.65, z_top)
-        
+        steps = props.capital_step_count
+        step_h = ch / steps
+        for i in range(steps):
+            t0 = i / steps
+            t1 = (i + 1) / steps
+            
+            w0 = (sw * 1.1) * (1.0 - t0) + w * t0
+            d0 = (sd * 1.1) * (1.0 - t0) + props.capital_depth * t0
+            w1 = (sw * 1.1) * (1.0 - t1) + w * t1
+            d1 = (sd * 1.1) * (1.0 - t1) + props.capital_depth * t1
+            
+            z0 = z_bottom + i * step_h
+            z1 = z_bottom + (i + 1) * step_h
+            add_tapered_box(bm, center_x, 0, w0, d0, w1, d1, z0, z1)
+            
     elif props.capital_style == "AMALAKA":
         add_prism_column(bm, center_x, sw * 1.1, sd * 1.1, z_bottom, z_bottom + ch * 0.2, sides=32)
         mid_z0 = z_bottom + ch * 0.2
@@ -149,7 +185,7 @@ def add_capital(bm, center_x, props):
         add_box(bm, center_x - w * 0.55, center_x + w * 0.55, -cd, cd, z_bottom + h_step * 3, z_top)
         
     else: # SQUARE
-        steps = props.capital_square_steps
+        steps = props.capital_step_count
         step_h = ch / steps
         for i in range(steps):
             t = i / (steps - 1) if steps > 1 else 1.0
